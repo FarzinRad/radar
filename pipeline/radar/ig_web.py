@@ -84,11 +84,21 @@ def publish(page, paths, caption):
         print(f"[ig_web] Create button not found. Available svg labels: {labels}", file=sys.stderr)
         raise
     pause()
-    post = page.get_by_role("link", name=L_POST)          # نسخه‌های جدید: منوی «پست / لایو»
-    if post.count():
-        post.first.click()
-        pause()
-    page.locator('input[type="file"]').first.set_input_files(paths)
+    # منوی «پست / لایو / استوری» — اگه ظاهر شد، Post رو بزن
+    try:
+        post = page.get_by_role("link", name=L_POST)
+        post.first.click(timeout=5000)
+        pause(2, 3)
+    except Exception:
+        pass  # اگه منو نبود، مستقیم فایل می‌خواد
+    # اگه فایل پیدا نشد، دیباگ بده
+    try:
+        page.locator('input[type="file"]').first.set_input_files(paths, timeout=30000)
+    except Exception as e:
+        buttons = page.locator('button, a[role="link"]').all()
+        texts = [b.inner_text()[:30] for b in buttons[:10] if b.is_visible()]
+        print(f"[ig_web] File input not found. Visible buttons: {texts}", file=sys.stderr)
+        raise
     pause(4, 6)
     ok = page.get_by_role("button", name=L_OK)             # «ویدیوها حالا ریلز می‌شوند»
     if ok.count():
