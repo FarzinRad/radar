@@ -267,27 +267,65 @@ def ig_slides(a):
     return [it.get("mp4") or it.get("png") for it in items if it.get("mp4") or it.get("png")][:10]
 
 
+def instagram_payloads(items):
+    """خروجی مستقل اینستاگرام؛ کپشن و ادغام روی پیام تلگرام اثر نمی‌گذارد."""
+    kinds = {k.strip() for k in cfg.env("IG_WEB_KINDS", "album,report").split(",") if k.strip()}
+    if kinds - {"album", "report"}:
+        raise ValueError("IG_WEB_KINDS فقط album و report را می‌پذیرد")
+    selected = [dict(a) for a in items if a.get("kind") in kinds and not a.get("test") and not a.get("private")]
+    rep = next((a for a in selected if a["kind"] == "report"), None)
+    alb = next((a for a in selected if a["kind"] == "album"), None)
+    if rep and alb:
+        # هیچ خروجی ناقصی را به اسم پست موفق منتشر نمی‌کنیم.
+        if not (rep.get("mp4") or rep.get("png")) or not alb.get("album_media"):
+            raise ValueError("رسانهٔ گزارش یا آلبوم کامل ساخته نشده است")
+        alb["ig_lead"] = {"png": rep.get("png"), "mp4": rep.get("mp4")}
+        from .alerts import social_line
+        head = [ln for ln in rep["text"].split("\n") if not ln.startswith("پیش‌بینی مدل") and ln != social_line()]
+        alb["ig_caption"] = "\n".join(head) + "\n\n" + alb["text"]
+        rep["ig_merged"] = True
+    elif rep:
+        rep["ig_solo"] = True
+    return selected
+
+
 def instagram_web(a):
-    """بدون API: با نشست ورود (Secret به نام IG_SESSION) و مرورگر واقعی روی رانر گیت‌هاب."""
-    if not cfg.env("IG_SESSION") or a.get("test") or a.get("ig_merged"):
+    """وب‌سایت اینستاگرام؛ نتیجهٔ False باعث شکست job ارسال می‌شود."""
+    if a.get("test") or a.get("private") or a.get("ig_merged"):
         return
-    # album (± ig_lead): پست کارتی چند اسلایده
-    # report + ig_solo: فقط نقشه ایران، هیچ شهر قرمزی نیست
-    if a.get("kind") not in ("album", "report"):
+    kinds = {k.strip() for k in cfg.env("IG_WEB_KINDS", "album,report").split(",")}
+    if a.get("kind") not in kinds or a.get("kind") not in ("album", "report"):
         return
     if a.get("kind") == "report" and not a.get("ig_solo"):
         return
+    if not cfg.env("IG_SESSION"):
+        print("[notify] instagram web: IG_SESSION تنظیم نشده", file=sys.stderr)
+        return False
     from . import ig_web
     paths = [str(_media(a, n)) for n in ig_slides(a)]
-    if paths:
-        ok = ig_web.post(paths, a.get("ig_caption") or a["text"])
-        print(f"[notify] instagram (web, {len(paths)} files): {'ok' if ok else 'FAILED'}")
+    if not paths:
+        print("[notify] instagram web: رسانه ساخته نشده", file=sys.stderr)
+        return False
+    preview = cfg.env("IG_DRY_RUN", "0") == "1"
+    ok = ig_web.post(paths, a.get("ig_caption") or a["text"], dry_run=preview)
+    result = ("PREVIEW READY (not published)" if preview else "SHARED") if ok else "FAILED"
+    print(f"[notify] instagram (web, {len(paths)} files): {result}")
+    return ok
 
 
 def instagram(a):
+    publisher = cfg.env("IG_PUBLISHER", "auto")
+    if publisher == "off":
+        return
+    if publisher not in ("auto", "web", "api"):
+        raise ValueError("IG_PUBLISHER باید auto، web، api یا off باشد")
     ig, tok = cfg.env("IG_USER_ID"), cfg.env("IG_ACCESS_TOKEN")
-    if not (ig and tok):
+    if publisher == "web" or (publisher == "auto" and cfg.env("IG_SESSION")):
         return instagram_web(a)
+    if not (ig and tok):
+        if publisher == "api":
+            raise ValueError("تنظیمات Graph API کامل نیست")
+        return
     if not cfg.env("PUBLIC_BASE_URL"):
         return
     # توکن «ورود با اینستاگرام» (بدون صفحه‌ی فیسبوک) با IG شروع می‌شود و آدرس API خودش را دارد
@@ -347,39 +385,50 @@ def main(argv=None):
     ap.add_argument("--whoami", action="store_true")
     ap.add_argument("--only", default="", help="فقط این کانال‌ها، مثل telegram,x")
     ap.add_argument("--private", action="store_true", help="هشدارهای محل‌های اختصاصی (out/private)")
+    ap.add_argument("--require-instagram", action="store_true", help="اگر پست مناسبی برای تست اینستاگرام نیست، خطا بده")
     args = ap.parse_args(argv)
     if args.whoami:
         return whoami()
     items = cfg.load_json((PRIVATE if args.private else cfg.ROOT / "out") / "alerts.json", [])
     only = {x.strip() for x in args.only.split(",") if x.strip()}
-    # اینستاگرام: گزارش کشور و شهرهای قرمز یک پست کارتی پشت سر هم می‌شوند (اسلاید اول = وضعیت کشور)
-    rep = next((x for x in items if x.get("kind") == "report" and x.get("png")), None)
-    alb = next((x for x in items if x.get("kind") == "album" and x.get("album_media")), None)
-    if rep and alb:
-        # هر دو هستند: نقشه ایران اسلاید اول، شهرها بقیه → یک پست
-        alb["ig_lead"] = {"png": rep["png"], "mp4": rep.get("mp4")}
-        from .alerts import social_line
-        head = [ln for ln in rep["text"].split("\n") if not ln.startswith("پیش‌بینی مدل") and ln != social_line()]
-        alb["ig_caption"] = "\n".join(head) + "\n\n" + alb["text"]
-        rep["ig_merged"] = True
-    elif rep and not alb:
-        # فقط گزارش کشور، شهر قرمزی نیست → همین یک اسلاید به اینستاگرام می‌رود
-        rep["ig_solo"] = True
+    try:
+        ig_items = instagram_payloads(items) if not args.private else []
+        ig_error = None
+    except ValueError as exc:
+        ig_items, ig_error = [], str(exc)
+    ig_by_source = {(a.get("kind"), a.get("time")): a for a in ig_items}
+    failures = 0
+    if args.require_instagram and (ig_error or not any(not a.get("ig_merged") for a in ig_items)):
+        print(f"[notify] instagram: {ig_error or 'هیچ گزارش یا آلبوم مناسبی برای preview نیست'}", file=sys.stderr)
+        return 1
     if args.private:        # محل‌های اختصاصی فقط به خود مشترک، از راه ربات
         only = (only or {"telegram", "bale"}) & {"telegram", "bale"}
     for a in items:
         for ch in CHANNELS:
             name = ch.__name__.replace("x_post", "x")
+            if args.private and (name not in {"telegram", "bale"} or name not in only):
+                continue
             if only and name not in only:
                 continue
-            if a.get("kind") in ("report", "album") and name not in cfg.env("REPORT_CHANNELS", "telegram,bale,ntfy,x,instagram"):
+            report_channels = {k.strip() for k in cfg.env("REPORT_CHANNELS", "telegram,bale,ntfy,x,instagram").split(",")}
+            if a.get("kind") in ("report", "album") and name not in report_channels:
                 continue
             try:
-                ch(a)
-            except Exception as e:      # یک کانال خراب نباید بقیه را بخواباند
+                payload = a
+                if name == "instagram":
+                    if ig_error:
+                        raise ValueError(ig_error)
+                    if a.get("kind") in ("report", "album"):
+                        payload = ig_by_source.get((a.get("kind"), a.get("time")))
+                        if payload is None:
+                            continue
+                if ch(payload) is False:
+                    failures += 1
+            except Exception as e:      # بقیهٔ کانال‌ها ارسال می‌شوند، سپس exit غیرصفر برمی‌گردد
+                failures += 1
                 print(f"[notify] {name} failed: {e}", file=sys.stderr)
-    print(f"[notify] {len(items)} {'private ' if args.private else ''}alerts processed")
-    return 0
+    print(f"[notify] {len(items)} {'private ' if args.private else ''}alerts processed; failures={failures}")
+    return 1 if failures else 0
 
 
 if __name__ == "__main__":

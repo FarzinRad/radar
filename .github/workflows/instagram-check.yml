@@ -1,0 +1,72 @@
+name: Instagram check
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "بررسی نشست یا آماده‌سازی کپشن بدون انتشار"
+        type: choice
+        options: [session, preview]
+        default: session
+      source_run:
+        description: "شناسهٔ اجرای radar که artifact هشدار دارد (فقط برای preview)"
+        required: false
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: radar
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      IG_PUBLISHER: web
+      IG_SESSION: ${{ secrets.IG_SESSION }}
+      IG_USERNAME: ${{ vars.IG_USERNAME || 'elnino_iran' }}
+      IG_HEADED: "1"
+      IG_DRY_RUN: "1"
+      IG_WEB_KINDS: ${{ vars.IG_WEB_KINDS || 'album,report' }}
+      IG_DIAGNOSTICS_DIR: ../out/instagram-status
+      SOCIAL_TELEGRAM: ${{ vars.SOCIAL_TELEGRAM }}
+      SOCIAL_INSTAGRAM: ${{ vars.SOCIAL_INSTAGRAM }}
+      SOCIAL_X: ${{ vars.SOCIAL_X }}
+      SOCIAL_BALE: ${{ vars.SOCIAL_BALE }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests cryptography playwright
+      - name: آماده‌سازی مرورگر
+        run: command -v google-chrome || python -m playwright install --with-deps chromium
+      - name: تست نشست
+        working-directory: pipeline
+        run: xvfb-run -a python -m radar.ig_web --check
+      - name: بررسی شناسهٔ اجرای منبع
+        if: inputs.mode == 'preview'
+        env:
+          SOURCE_RUN: ${{ inputs.source_run }}
+        run: |
+          if [[ ! "$SOURCE_RUN" =~ ^[0-9]+$ ]]; then
+            echo "source_run must be the numeric radar run ID with an alerts artifact."
+            exit 1
+          fi
+      - uses: actions/download-artifact@v4
+        if: inputs.mode == 'preview'
+        with:
+          name: alerts
+          path: .
+          run-id: ${{ inputs.source_run }}
+          github-token: ${{ github.token }}
+      - name: تست آپلود و کپشن، بدون Share
+        if: inputs.mode == 'preview'
+        working-directory: pipeline
+        run: xvfb-run -a python -m radar.notify --only instagram --require-instagram
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: instagram-check-status
+          path: out/instagram-status/
+          retention-days: 1
+          if-no-files-found: ignore
