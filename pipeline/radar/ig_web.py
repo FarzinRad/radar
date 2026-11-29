@@ -193,6 +193,7 @@ def _caption_box(page):
 
 
 def _compose(page, caption, media_count=1):
+    from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
     next_count = 0
 
     def advance():
@@ -208,7 +209,12 @@ def _compose(page, caption, media_count=1):
         if nxt is not None and nxt.is_enabled():
             if next_count >= 3:
                 raise PublishError("compose", "پس از سه مرحلهٔ Next، صفحهٔ کپشن پیدا نشد")
-            nxt.click(timeout=15000)
+            try:
+                nxt.click(timeout=3000)
+            except PlaywrightTimeoutError:
+                # ممکن است بارگذاری ویدیو موقتاً روی Next را بپوشاند؛ دوباره وضعیت صفحه را بخوان.
+                # این تلاش مجدد فقط برای Next است، هرگز برای Share.
+                return None
             next_count += 1
             # فرصت یک بار render بعد از تغییر مرحله؛ تصمیم بعدی باز بر اساس DOM است.
             page.wait_for_timeout(700)

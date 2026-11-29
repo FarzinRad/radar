@@ -21,7 +21,7 @@ def page(monkeypatch):
         browser.close()
 
 
-def fixture(page, post_role='button', steps=2, chooser=False):
+def fixture(page, post_role='button', steps=2, chooser=False, busy_ms=0):
     page.set_content('''
         <button style="display:none"><svg aria-label="Create"></svg></button>
         <button id="create">Create</button><main id="main"></main>
@@ -33,6 +33,11 @@ def fixture(page, post_role='button', steps=2, chooser=False):
             main.innerHTML='UPLOAD';
             const upload=()=> {
               window.uploaded=Array.from(document.querySelector('input[type=file]').files).map(f=>f.name);
+              if (BUSY_MS) {
+                const busy=document.createElement('div'); busy.id='busy';
+                busy.style='position:fixed;inset:0;z-index:99999;background:#fff8';
+                document.body.appendChild(busy); setTimeout(()=>busy.remove(), BUSY_MS);
+              }
               window.step=0; next();
             };
             const next=()=> {
@@ -48,7 +53,7 @@ def fixture(page, post_role='button', steps=2, chooser=False):
           }
         });
         </script>
-    '''.replace('POST_ROLE', post_role).replace('STEPS', str(steps)).replace('UPLOAD',
+    '''.replace('POST_ROLE', post_role).replace('STEPS', str(steps)).replace('BUSY_MS', str(busy_ms)).replace('UPLOAD',
         '<button id="select">Select from computer</button>' if chooser else
         '<form><input style="display:none" type="file" accept="image/png,video/mp4" multiple></form>').replace('CHOOSER',
         '''document.querySelector('#select').onclick=()=> {
@@ -102,3 +107,17 @@ def test_full_carousel_preview_preserves_all_files_without_share(page, monkeypat
     assert page.evaluate('window.uploaded') == [f'weather-{i:02d}.mp4' for i in range(count)]
     assert page.evaluate('window.shared') == 0
     assert page.get_by_role('textbox').inner_text() == 'گزارش کشور و شهرها'
+
+
+def test_twenty_video_preview_waits_through_processing_overlay(page, monkeypatch, tmp_path):
+    monkeypatch.setenv('IG_WEB_MAX_SLIDES', '20')
+    fixture(page, busy_ms=16000)
+    paths = []
+    for i in range(20):
+        p = tmp_path / f'weather-{i}.mp4'
+        p.write_bytes(b'video fixture')
+        paths.append(str(p))
+    ig_web.publish(page, paths, 'گزارش', dry_run=True)
+    assert page.evaluate('window.uploaded.length') == 20
+    assert page.evaluate('window.shared') == 0
+    assert page.get_by_role('textbox').inner_text() == 'گزارش'
