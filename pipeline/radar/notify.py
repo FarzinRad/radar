@@ -227,7 +227,7 @@ def _ig_wait(g, cid, tok, tries=40):
 
 def instagram_album(a, g, ig, tok):
     """پست کارتی (carousel): هر شهر قرمز یک اسلاید ویدیو، تا ۱۰ اسلاید."""
-    urls = [(_public(n), "video" if n.endswith(".mp4") else "image") for n in ig_slides(a)]
+    urls = [(_public(n), "video" if n.endswith(".mp4") else "image") for n in ig_slides(a, limit=10)]
     if not urls or not _wait_public(urls[-1][0]):
         print("[notify] instagram album: media not public yet; skipped", file=sys.stderr)
         return
@@ -261,10 +261,11 @@ def instagram_album(a, g, ig, tok):
     print(f"[notify] instagram album ({len(urls)}): {r.status_code} {'' if r.ok else r.text[:300]}")
 
 
-def ig_slides(a):
-    """اسلایدهای پست کارتی: اول وضعیت کشور (اگر گزارش هم‌زمان بوده)، بعد شهرهای قرمز؛ حداکثر ۱۰."""
+def ig_slides(a, limit=None):
+    """اول گزارش کشور، سپس شهرها؛ سقف کل ناشر وب از IG_WEB_MAX_SLIDES."""
+    limit = cfg.ig_web_max_slides() if limit is None else limit
     items = ([a["ig_lead"]] if a.get("ig_lead") else []) + (a.get("album_media") or [{"png": a.get("png"), "mp4": a.get("mp4")}])
-    return [it.get("mp4") or it.get("png") for it in items if it.get("mp4") or it.get("png")][:10]
+    return [it.get("mp4") or it.get("png") for it in items if it.get("mp4") or it.get("png")][:limit]
 
 
 def instagram_payloads(items):

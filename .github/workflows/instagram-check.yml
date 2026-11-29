@@ -10,6 +10,9 @@ on:
       source_run:
         description: "شناسهٔ اجرای radar که artifact هشدار دارد (فقط برای preview)"
         required: false
+      max_slides:
+        description: "سقف اسلاید فقط برای این تست (۱ تا ۲۰)؛ خالی = تنظیم مخزن"
+        required: false
 permissions:
   contents: read
   actions: read
@@ -27,6 +30,7 @@ jobs:
       IG_HEADED: "1"
       IG_DRY_RUN: "1"
       IG_WEB_KINDS: ${{ vars.IG_WEB_KINDS || 'album,report' }}
+      IG_WEB_MAX_SLIDES: ${{ inputs.max_slides || vars.IG_WEB_MAX_SLIDES || '10' }}
       IG_DIAGNOSTICS_DIR: ../out/instagram-status
       SOCIAL_TELEGRAM: ${{ vars.SOCIAL_TELEGRAM }}
       SOCIAL_INSTAGRAM: ${{ vars.SOCIAL_INSTAGRAM }}

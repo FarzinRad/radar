@@ -86,3 +86,14 @@ def watch():
     w = load_json(PIPE / "watch.json", {})
     names = w.get("cities") or [c["n"] for c in cities() if c.get("m")]
     return {**w, "cities": names}
+
+
+def ig_web_max_slides():
+    """سقف کل اسلایدهای ناشر وب، شامل نقشه؛ پیش‌فرض ۱۰ برای حفظ رفتار فعلی."""
+    try:
+        limit = int(env("IG_WEB_MAX_SLIDES", "10"))
+    except ValueError:
+        raise ValueError("IG_WEB_MAX_SLIDES must be an integer between 1 and 20") from None
+    if not 1 <= limit <= 20:
+        raise ValueError("IG_WEB_MAX_SLIDES must be an integer between 1 and 20")
+    return limit

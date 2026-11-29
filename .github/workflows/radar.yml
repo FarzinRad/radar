@@ -229,6 +229,7 @@ jobs:
       IG_SESSION: ${{ secrets.IG_SESSION }}
       IG_USERNAME: ${{ vars.IG_USERNAME || 'elnino_iran' }}
       IG_WEB_KINDS: ${{ vars.IG_WEB_KINDS || 'album,report' }}
+      IG_WEB_MAX_SLIDES: ${{ vars.IG_WEB_MAX_SLIDES || '10' }}
       IG_DRY_RUN: ${{ vars.IG_DRY_RUN || '0' }}
       IG_HEADED: "1"
       IG_DIAGNOSTICS_DIR: ../out/instagram-status

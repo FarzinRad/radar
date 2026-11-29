@@ -87,3 +87,18 @@ def test_account_guard_rejects_wrong_logged_in_account(page, monkeypatch, active
     else:
         with pytest.raises(ig_web.PublishError, match='IG_USERNAME'):
             ig_web._verify_account(page)
+
+
+@pytest.mark.parametrize('count', [10, 20])
+def test_full_carousel_preview_preserves_all_files_without_share(page, monkeypatch, tmp_path, count):
+    monkeypatch.setenv('IG_WEB_MAX_SLIDES', str(count))
+    fixture(page)
+    paths = []
+    for i in range(count):
+        p = tmp_path / f'weather-{i:02d}.mp4'
+        p.write_bytes(b'video fixture')
+        paths.append(str(p))
+    ig_web.publish(page, paths, 'گزارش کشور و شهرها', dry_run=True)
+    assert page.evaluate('window.uploaded') == [f'weather-{i:02d}.mp4' for i in range(count)]
+    assert page.evaluate('window.shared') == 0
+    assert page.get_by_role('textbox').inner_text() == 'گزارش کشور و شهرها'

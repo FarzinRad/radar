@@ -192,7 +192,7 @@ def _caption_box(page):
                                   'textarea[aria-label*="caption" i], textarea[placeholder*="caption" i]'))
 
 
-def _compose(page, caption):
+def _compose(page, caption, media_count=1):
     next_count = 0
 
     def advance():
@@ -213,14 +213,19 @@ def _compose(page, caption):
             # فرصت یک بار render بعد از تغییر مرحله؛ تصمیم بعدی باز بر اساس DOM است.
             page.wait_for_timeout(700)
         return None
-    box = _wait(page, advance, 120, "compose", "پردازش رسانه یا صفحهٔ کپشن آماده نشد")
+    # زمان ده اسلاید قبلی ثابت می‌ماند؛ برای پردازش آلبوم بزرگ‌تر فرصت بیشتری می‌دهیم.
+    box = _wait(page, advance, max(120, media_count * 12), "compose", "پردازش رسانه یا صفحهٔ کپشن آماده نشد")
     box.fill(caption)
     return _wait(page, lambda: _control(page, L_SHARE), 15, "compose", "دکمهٔ Share پیدا نشد")
 
 
 def _validate(paths, caption):
-    if not 1 <= len(paths) <= 10:
-        raise PublishError("media", "پست باید بین ۱ تا ۱۰ فایل داشته باشد")
+    try:
+        limit = cfg.ig_web_max_slides()
+    except ValueError as exc:
+        raise PublishError("config", str(exc)) from None
+    if not 1 <= len(paths) <= limit:
+        raise PublishError("media", f"پست باید بین 1 تا {limit} فایل داشته باشد (IG_WEB_MAX_SLIDES)")
     for path in paths:
         p = Path(path)
         if not p.is_file() or p.stat().st_size == 0 or p.suffix.lower() not in (".png", ".jpg", ".jpeg", ".mp4"):
@@ -239,7 +244,7 @@ def publish(page, paths, caption, dry_run=False):
         stage = "upload"
         _upload(page, paths)
         stage = "compose"
-        share = _compose(page, caption)
+        share = _compose(page, caption, media_count=len(paths))
         if dry_run:
             print("[ig_web] PREVIEW READY — Share کلیک نشد", flush=True)
             return
