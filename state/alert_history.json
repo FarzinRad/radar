@@ -2,6 +2,14 @@
  {
   "city": "کرمانشاه",
   "kind": "shift",
+  "level": 2,
+  "dom": "dust",
+  "time": "2026-11-30T05:00:00+00:00",
+  "test": false
+ },
+ {
+  "city": "کرمانشاه",
+  "kind": "shift",
   "level": 3,
   "dom": "dust",
   "time": "2026-11-29T20:00:00+00:00",
@@ -309,14 +317,6 @@
   "level": 2,
   "dom": "ltg",
   "time": "2026-11-04T07:00:00+00:00",
-  "test": false
- },
- {
-  "city": "بندرعباس",
-  "kind": "up",
-  "level": 2,
-  "dom": "ltg",
-  "time": "2026-11-04T04:00:00+00:00",
   "test": false
  }
 ]
