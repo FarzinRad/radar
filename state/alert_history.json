@@ -1,6 +1,30 @@
 [
  {
   "city": "اصفهان",
+  "kind": "up",
+  "level": 3,
+  "dom": "rain",
+  "time": "2026-12-02T20:00:00+00:00",
+  "test": false
+ },
+ {
+  "city": "شیراز",
+  "kind": "up",
+  "level": 2,
+  "dom": "rain",
+  "time": "2026-12-02T20:00:00+00:00",
+  "test": false
+ },
+ {
+  "city": "مشهد",
+  "kind": "shift",
+  "level": 2,
+  "dom": "rain",
+  "time": "2026-12-02T20:00:00+00:00",
+  "test": false
+ },
+ {
+  "city": "اصفهان",
   "kind": "shift",
   "level": 2,
   "dom": "rain",
@@ -293,30 +317,6 @@
   "level": 1,
   "dom": "rain",
   "time": "2026-11-06T17:00:00+00:00",
-  "test": false
- },
- {
-  "city": "اهواز",
-  "kind": "shift",
-  "level": 2,
-  "dom": "ltg",
-  "time": "2026-11-06T14:00:00+00:00",
-  "test": false
- },
- {
-  "city": "کرمانشاه",
-  "kind": "up",
-  "level": 2,
-  "dom": "rain",
-  "time": "2026-11-06T14:00:00+00:00",
-  "test": false
- },
- {
-  "city": "اهواز",
-  "kind": "shift",
-  "level": 2,
-  "dom": "ltg",
-  "time": "2026-11-06T11:00:00+00:00",
   "test": false
  }
 ]
