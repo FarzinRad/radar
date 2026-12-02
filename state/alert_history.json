@@ -4,6 +4,22 @@
   "kind": "shift",
   "level": 2,
   "dom": "rain",
+  "time": "2026-12-02T14:00:00+00:00",
+  "test": false
+ },
+ {
+  "city": "مشهد",
+  "kind": "up",
+  "level": 2,
+  "dom": "rain",
+  "time": "2026-12-02T14:00:00+00:00",
+  "test": false
+ },
+ {
+  "city": "اصفهان",
+  "kind": "shift",
+  "level": 2,
+  "dom": "rain",
   "time": "2026-12-02T08:00:00+00:00",
   "test": false
  },
@@ -301,22 +317,6 @@
   "level": 2,
   "dom": "ltg",
   "time": "2026-11-06T05:00:00+00:00",
-  "test": false
- },
- {
-  "city": "رشت",
-  "kind": "clear",
-  "level": 1,
-  "dom": "ltg",
-  "time": "2026-11-05T20:00:00+00:00",
-  "test": false
- },
- {
-  "city": "اهواز",
-  "kind": "shift",
-  "level": 2,
-  "dom": "dust",
-  "time": "2026-11-05T17:00:00+00:00",
   "test": false
  }
 ]
