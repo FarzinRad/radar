@@ -1,6 +1,14 @@
 [
  {
   "city": "اهواز",
+  "kind": "up",
+  "level": 2,
+  "dom": "dust",
+  "time": "2026-12-04T20:00:00+00:00",
+  "test": false
+ },
+ {
+  "city": "اهواز",
   "kind": "clear",
   "level": 1,
   "dom": "dust",
@@ -309,14 +317,6 @@
   "level": 2,
   "dom": "dust",
   "time": "2026-11-09T15:00:00+00:00",
-  "test": false
- },
- {
-  "city": "اهواز",
-  "kind": "shift",
-  "level": 2,
-  "dom": "dust",
-  "time": "2026-11-09T12:00:00+00:00",
   "test": false
  }
 ]
