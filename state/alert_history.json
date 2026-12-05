@@ -1,6 +1,14 @@
 [
  {
   "city": "اهواز",
+  "kind": "shift",
+  "level": 3,
+  "dom": "dust",
+  "time": "2026-12-05T17:00:00+00:00",
+  "test": false
+ },
+ {
+  "city": "اهواز",
   "kind": "up",
   "level": 3,
   "dom": "dust",
@@ -309,14 +317,6 @@
   "level": 2,
   "dom": "rain",
   "time": "2026-11-15T10:00:00+00:00",
-  "test": false
- },
- {
-  "city": "رشت",
-  "kind": "shift",
-  "level": 2,
-  "dom": "rain",
-  "time": "2026-11-15T07:00:00+00:00",
   "test": false
  }
 ]
