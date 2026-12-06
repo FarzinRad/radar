@@ -1,6 +1,22 @@
 [
  {
   "city": "اهواز",
+  "kind": "clear",
+  "level": 1,
+  "dom": "dust",
+  "time": "2026-12-06T11:00:00+00:00",
+  "test": false
+ },
+ {
+  "city": "شیراز",
+  "kind": "clear",
+  "level": 1,
+  "dom": "dust",
+  "time": "2026-12-06T11:00:00+00:00",
+  "test": false
+ },
+ {
+  "city": "اهواز",
   "kind": "shift",
   "level": 2,
   "dom": "dust",
@@ -301,22 +317,6 @@
   "level": 2,
   "dom": "dust",
   "time": "2026-11-26T07:00:00+00:00",
-  "test": false
- },
- {
-  "city": "اهواز",
-  "kind": "shift",
-  "level": 2,
-  "dom": "dust",
-  "time": "2026-11-26T04:00:00+00:00",
-  "test": false
- },
- {
-  "city": "تبریز",
-  "kind": "clear",
-  "level": 1,
-  "dom": "wind",
-  "time": "2026-11-25T13:00:00+00:00",
   "test": false
  }
 ]
