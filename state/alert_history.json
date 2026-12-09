@@ -1,6 +1,14 @@
 [
  {
   "city": "زاهدان",
+  "kind": "clear",
+  "level": 1,
+  "dom": "wind",
+  "time": "2026-12-09T08:00:00+00:00",
+  "test": false
+ },
+ {
+  "city": "زاهدان",
   "kind": "shift",
   "level": 2,
   "dom": "wind",
@@ -309,14 +317,6 @@
   "level": 2,
   "dom": "dust",
   "time": "2026-11-30T05:00:00+00:00",
-  "test": false
- },
- {
-  "city": "کرمانشاه",
-  "kind": "shift",
-  "level": 3,
-  "dom": "dust",
-  "time": "2026-11-29T20:00:00+00:00",
   "test": false
  }
 ]
