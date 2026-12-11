@@ -4,6 +4,14 @@
   "kind": "shift",
   "level": 2,
   "dom": "dust",
+  "time": "2026-12-11T08:00:00+00:00",
+  "test": false
+ },
+ {
+  "city": "اهواز",
+  "kind": "shift",
+  "level": 2,
+  "dom": "dust",
   "time": "2026-12-11T05:00:00+00:00",
   "test": false
  },
@@ -309,14 +317,6 @@
   "level": 1,
   "dom": "dust",
   "time": "2026-12-01T11:00:00+00:00",
-  "test": false
- },
- {
-  "city": "کرمانشاه",
-  "kind": "clear",
-  "level": 0,
-  "dom": null,
-  "time": "2026-11-30T11:00:00+00:00",
   "test": false
  }
 ]
