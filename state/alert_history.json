@@ -1,6 +1,14 @@
 [
  {
   "city": "اهواز",
+  "kind": "shift",
+  "level": 2,
+  "dom": "dust",
+  "time": "2026-12-16T17:00:00+00:00",
+  "test": false
+ },
+ {
+  "city": "اهواز",
   "kind": "up",
   "level": 2,
   "dom": "dust",
@@ -305,14 +313,6 @@
  },
  {
   "city": "اصفهان",
-  "kind": "shift",
-  "level": 2,
-  "dom": "rain",
-  "time": "2026-12-02T17:00:00+00:00",
-  "test": false
- },
- {
-  "city": "مشهد",
   "kind": "shift",
   "level": 2,
   "dom": "rain",
