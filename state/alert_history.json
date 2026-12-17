@@ -1,5 +1,13 @@
 [
  {
+  "city": "زاهدان",
+  "kind": "shift",
+  "level": 2,
+  "dom": "wind",
+  "time": "2026-12-17T11:00:00+00:00",
+  "test": false
+ },
+ {
   "city": "اهواز",
   "kind": "shift",
   "level": 2,
@@ -308,14 +316,6 @@
   "kind": "clear",
   "level": 1,
   "dom": "rain",
-  "time": "2026-12-03T05:00:00+00:00",
-  "test": false
- },
- {
-  "city": "اصفهان",
-  "kind": "clear",
-  "level": 0,
-  "dom": null,
   "time": "2026-12-03T05:00:00+00:00",
   "test": false
  }
