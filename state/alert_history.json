@@ -1,6 +1,14 @@
 [
  {
   "city": "چابهار",
+  "kind": "up",
+  "level": 3,
+  "dom": "dust",
+  "time": "2026-12-20T22:00:00+00:00",
+  "test": false
+ },
+ {
+  "city": "چابهار",
   "kind": "shift",
   "level": 2,
   "dom": "dust",
@@ -309,14 +317,6 @@
   "level": 2,
   "dom": "dust",
   "time": "2026-12-06T08:00:00+00:00",
-  "test": false
- },
- {
-  "city": "اهواز",
-  "kind": "shift",
-  "level": 2,
-  "dom": "dust",
-  "time": "2026-12-06T05:00:00+00:00",
   "test": false
  }
 ]
