@@ -1,5 +1,13 @@
 [
  {
+  "city": "زاهدان",
+  "kind": "clear",
+  "level": 1,
+  "dom": "rain",
+  "time": "2027-01-01T13:00:00+00:00",
+  "test": false
+ },
+ {
   "city": "اهواز",
   "kind": "up",
   "level": 3,
@@ -309,14 +317,6 @@
   "level": 3,
   "dom": "dust",
   "time": "2026-12-11T11:00:00+00:00",
-  "test": false
- },
- {
-  "city": "اهواز",
-  "kind": "shift",
-  "level": 2,
-  "dom": "dust",
-  "time": "2026-12-11T08:00:00+00:00",
   "test": false
  }
 ]
